@@ -1,0 +1,32 @@
+---
+import { landscapeGrowth } from '../../data/landscape-growth';
+---
+<svg class="landscape-growth" viewBox="0 0 1744 1013" aria-label="随创作生长的山水：建筑代表作品，星辰代表实验，印记代表文章">
+  <defs>
+    <symbol id="growth-house" viewBox="-32 -40 64 70">
+      <path d="M-29 0Q-12-7 0-23Q12-7 29 0L23 4H-23Z" fill="currentColor" opacity=".8" />
+      <path d="M-20 4V28H20V4M-27 29H27M-13 4V28M13 4V28" fill="none" stroke="currentColor" stroke-width="2.5" />
+      <path d="M-7 10H7V25H-7Z" fill="#c66b43" opacity=".85" />
+    </symbol>
+    <symbol id="growth-lantern" viewBox="-32 -40 64 70">
+      <path d="M0-31V-19M-14-16Q0-22 14-16M-12 15Q0 21 12 15M0 19V30" fill="none" stroke="currentColor" stroke-width="2.5" />
+      <path d="M-14-15Q-25 0-14 15H14Q25 0 14-15Z" fill="#c66b43" opacity=".85" />
+      <path d="M-5-14Q-10 0-5 14M5-14Q10 0 5 14" fill="none" stroke="#f5f0e6" stroke-width="1.5" />
+    </symbol>
+    <symbol id="growth-star" viewBox="-32 -40 64 70">
+      <path d="M0-24L5-5L23 0L5 5L0 24L-5 5L-23 0L-5-5Z" fill="#b8834e" />
+      <circle r="4" fill="#fff5cf" />
+    </symbol>
+    <symbol id="growth-seal" viewBox="-32 -40 64 70">
+      <rect x="-19" y="-19" width="38" height="38" rx="2" fill="none" stroke="#c66b43" stroke-width="3" />
+      <path d="M-11-11H11M0-11V11M-11 0H11M-10 11L0 3L10 11" fill="none" stroke="#c66b43" stroke-width="3" />
+    </symbol>
+  </defs>
+  {landscapeGrowth.map((mark) => (
+    <a href={mark.href} class:list={['growth-mark', `growth-mark--${mark.kind}`]} aria-label={`${mark.title} · ${mark.kind === 'project' ? '作品' : mark.kind === 'experiment' ? '实验' : '文章'}`}>
+      <title>{mark.title}</title>
+      <rect x={mark.x - 29} y={mark.y - 34} width="58" height="68" rx="10" fill="transparent" />
+      <use href={`#growth-${mark.shape}`} x={mark.x - 19} y={mark.y - 26} width="38" height="44" />
+    </a>
+  ))}
+</svg>

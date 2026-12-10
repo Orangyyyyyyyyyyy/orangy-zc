@@ -324,3 +324,6 @@ button, input, textarea, select { font: inherit; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+/* 各栏目沿用同一套标语排版。 */
+.section-motto { margin: 18px 0 20px; color: var(--orange); font: 500 clamp(17px, 2vw, 22px)/1.9 "Noto Serif SC", serif; letter-spacing: .06em; }

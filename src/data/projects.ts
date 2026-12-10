@@ -1,6 +1,8 @@
 export type ProjectStat = { label: string; value: string };
 
 export interface Project {
+  /** 作品已发布时设 true；默认只计入 live / demo，开发中项目不点亮。 */
+  landscapePublished?: boolean;
   slug: string;
   no: string;
   title: string;

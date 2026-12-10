@@ -10,7 +10,7 @@
     "check": "astro check && tsc -p tsconfig.functions.json",
     "dev:pages": "wrangler pages dev dist",
     "db:local": "wrangler d1 migrations apply GUESTBOOK_DB --local",
-    "test": "node --test tests/guestbook/*.test.mjs"
+    "test": "node --test tests/guestbook/*.test.mjs tests/landscape/*.test.mjs"
   },
   "dependencies": {
     "astro": "^5.14.0",

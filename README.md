@@ -79,7 +79,8 @@ tools/landscape-pipeline/    从素材包生成底图与图层的脚本
 ## 改哪里
 
 - 站点名 / 描述 / 邮箱 / GitHub：`src/config/site.ts`
-- 首页首屏文案：`src/components/Hero/HeroIntroduction.astro`
+- 栏目标语与生长宣言：`src/config/copy.ts`
+- 首页首屏排版：`src/components/Hero/HeroIntroduction.astro`
 - 首页正文文案（关于 / 理念 / 联系）：`src/pages/index.astro`
 - 精选作品出现在首页的顺序：`src/pages/index.astro` 的 `featuredSlugs`
 - 随笔条目：`src/data/journal.ts`
@@ -93,3 +94,10 @@ tools/landscape-pipeline/    从素材包生成底图与图层的脚本
 
 - 生产地址：https://orangy-zc.pages.dev
 - 仓库：https://github.com/Orangyyyyyyyyyyy/orangy-zc
+
+## 留言与创作维护
+
+- [留言板部署与维护](docs/guestbook/DEPLOYMENT.md)
+- [内容发布与山水生长](docs/CREATION-GROWTH.md)
+
+留言服务启用前需要完成 D1、Turnstile 和管理登录配置，不能只推送源码。
