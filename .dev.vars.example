@@ -1,0 +1,9 @@
+# Copy to .dev.vars for local development only. Never use these test credentials remotely.
+GUESTBOOK_ENABLED=true
+GUESTBOOK_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+GUESTBOOK_TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+GUESTBOOK_VISITOR_SECRET=replace-with-at-least-32-random-characters
+GUESTBOOK_IP_SECRET=replace-with-another-random-secret-of-32-characters
+GUESTBOOK_ACCESS_TEAM_DOMAIN=
+GUESTBOOK_ACCESS_AUD=
+GUESTBOOK_ADMIN_EMAILS=

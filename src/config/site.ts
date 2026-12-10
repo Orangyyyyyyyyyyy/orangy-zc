@@ -12,5 +12,6 @@ export const navigation = [
   { label: "作品集", en: "WORKS", href: "/works" },
   { label: "数字实验室", en: "LAB", href: "/lab" },
   { label: "随笔与记录", en: "NOTES", href: "/notes" },
+  { label: "留言", en: "GUESTBOOK", href: "/guestbook" },
   { label: "关于我", en: "ABOUT", href: "/about" },
 ];

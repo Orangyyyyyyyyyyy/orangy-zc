@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/guestbook.css';
+---
+<BaseLayout title="留言 · ORANGY ZC" description="山水有相逢。留下一个想法、一句问候，或关于作品的建议。">
+  <div class="guestbook-shell">
+    <header class="guestbook-heading">
+      <div class="guestbook-eyebrow"><span>GUESTBOOK / 留言簿</span><span>山水有相逢</span></div>
+      <h1>见字如面<span>。</span></h1>
+      <p>路过这里，不妨留下一点声音。<br />关于作品的想法、一个有趣的灵感，或只是一句问候。</p>
+    </header>
+    <div class="guestbook-layout">
+      <aside class="guestbook-margin"><span class="guestbook-number">01 / WRITE</span><h2>留下一页<br />属于你的笔迹。</h2><p>不必注册，署名即可。<br />每一条留言，我都会认真读。</p><span class="guestbook-seal" aria-hidden="true">有<br />回<br />响</span></aside>
+      <section class="guestbook-writing" aria-labelledby="write-title">
+        <h2 id="write-title" class="guestbook-section-title">写下一条留言 <span>A NOTE TO ORANGY</span></h2>
+        <form id="guestbook-form">
+          <label for="nickname">如何称呼你 <small>昵称 · 最多 30 字</small></label>
+          <input id="nickname" name="nickname" autocomplete="nickname" placeholder="路过的朋友" required maxlength="60" />
+          <label for="message">想说的话 <output id="message-count" for="message">0 / 2000</output></label>
+          <textarea id="message" name="message" rows="6" required maxlength="4000" placeholder="在这里，写下你想说的话……" aria-describedby="guestbook-note"></textarea>
+          <div class="guestbook-verification" id="turnstile-container"></div>
+          <div class="guestbook-submit-row"><p id="guestbook-note">留言审核后公开。请勿留下密码、电话等私密信息。</p><button type="submit" class="guestbook-primary" id="guestbook-submit" disabled>发送留言 <span aria-hidden="true">↗</span></button></div>
+          <p id="form-status" class="guestbook-status" role="status" aria-live="polite">正在连接留言簿……</p>
+        </form>
+        <noscript><p>留言簿需要 JavaScript。你也可以通过 <a href="mailto:3918692853@qq.com">邮件</a> 和我联系。</p></noscript>
+      </section>
+    </div>
+    <section class="guestbook-recent" aria-labelledby="recent-title">
+      <div class="guestbook-list-heading"><div><span class="guestbook-number">02 / READ</span><h2 id="recent-title">纸上回响<span>RECENT MESSAGES</span></h2></div><button type="button" class="guestbook-text-button" id="refresh-messages">刷新留言 ↻</button></div>
+      <p class="guestbook-status" id="list-status" role="status" aria-live="polite">正在翻开留言簿……</p>
+      <div id="guestbook-list"></div>
+      <button type="button" class="guestbook-more" id="load-more" hidden>再翻一页 ↓</button>
+    </section>
+    <footer class="guestbook-closing"><span>THANK YOU FOR STOPPING BY</span><p>字句很轻，相逢有分量。</p><a href="/about/">认识 ORANGY ↗</a></footer>
+  </div>
+  <script>import '../../scripts/guestbook';</script>
+</BaseLayout>

@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import '../../../styles/guestbook.css';
+---
+<BaseLayout title="留言管理 · ORANGY ZC" description="ORANGY ZC 站主留言管理。">
+  <div class="guestbook-shell guestbook-admin">
+    <span class="guestbook-number">ORANGY ZC / ADMIN</span><h1>留言管理</h1>
+    <p class="guestbook-admin-intro">每一句话，都值得认真回应。审核通过后公开；隐藏后的留言和回复会从公开页面移除。</p>
+    <div class="guestbook-admin-toolbar"><label for="admin-filter">查看状态</label><select id="admin-filter"><option value="pending">待审核</option><option value="approved">已公开</option><option value="hidden">已隐藏</option><option value="rejected">已拒绝</option></select><button class="guestbook-text-button" id="admin-refresh" type="button">刷新 ↻</button><a class="guestbook-text-button" href="/guestbook/">查看公开留言簿 ↗</a></div>
+    <p class="guestbook-status" id="admin-status" role="status" aria-live="polite">正在验证管理身份……</p><div id="admin-list"></div><button type="button" id="admin-more" class="guestbook-more" hidden>加载更多 ↓</button>
+    <noscript>管理后台需要 JavaScript，并需要站主登录。</noscript>
+  </div>
+  <script>import '../../../scripts/guestbook-admin';</script>
+</BaseLayout>
