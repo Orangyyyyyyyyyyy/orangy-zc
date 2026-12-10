@@ -7,7 +7,7 @@
     {
       "binding": "GUESTBOOK_DB",
       "database_name": "orangy-guestbook-preview",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "c80cf7b0-08e3-4b9a-9f10-be86b3d76194",
       "migrations_dir": "migrations/guestbook"
     }
   ],
@@ -22,7 +22,7 @@
         {
           "binding": "GUESTBOOK_DB",
           "database_name": "orangy-guestbook-prod",
-          "database_id": "00000000-0000-0000-0000-000000000001",
+          "database_id": "025a4298-599b-4367-adf2-3822b2756e1f",
           "migrations_dir": "migrations/guestbook"
         }
       ],
@@ -30,6 +30,21 @@
         "GUESTBOOK_ENABLED": "false",
         "GUESTBOOK_ALLOWED_ORIGINS": "https://orangy-zc.pages.dev",
         "GUESTBOOK_ALLOWED_HOSTNAMES": "orangy-zc.pages.dev"
+      }
+    },
+    "preview": {
+      "d1_databases": [
+        {
+          "binding": "GUESTBOOK_DB",
+          "database_name": "orangy-guestbook-preview",
+          "database_id": "c80cf7b0-08e3-4b9a-9f10-be86b3d76194",
+          "migrations_dir": "migrations/guestbook"
+        }
+      ],
+      "vars": {
+        "GUESTBOOK_ENABLED": "false",
+        "GUESTBOOK_ALLOWED_ORIGINS": "https://feat-guestbook.orangy-zc.pages.dev",
+        "GUESTBOOK_ALLOWED_HOSTNAMES": "feat-guestbook.orangy-zc.pages.dev"
       }
     }
   }
