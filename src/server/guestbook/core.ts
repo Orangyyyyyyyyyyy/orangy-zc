@@ -7,9 +7,9 @@ export interface Env {
   GUESTBOOK_IP_SECRET?: string;
   GUESTBOOK_ALLOWED_ORIGINS?: string;
   GUESTBOOK_ALLOWED_HOSTNAMES?: string;
-  GUESTBOOK_ACCESS_TEAM_DOMAIN?: string;
-  GUESTBOOK_ACCESS_AUD?: string;
-  GUESTBOOK_ADMIN_EMAILS?: string;
+  GUESTBOOK_GITHUB_CLIENT_ID?: string;
+  GUESTBOOK_GITHUB_CLIENT_SECRET?: string;
+  GUESTBOOK_ADMIN_GITHUB_ID?: string;
 }
 export class HttpError extends Error {
   constructor(public status: number, public code: string, message: string, public retryAfter?: number) { super(message); }

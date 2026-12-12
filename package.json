@@ -13,8 +13,7 @@
     "test": "node --test tests/guestbook/*.test.mjs tests/landscape/*.test.mjs"
   },
   "dependencies": {
-    "astro": "^5.14.0",
-    "jose": "^6.3.1"
+    "astro": "^5.14.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.4",

@@ -11,7 +11,8 @@
 | `functions/api/[[path]].ts` | API 入口 |
 | `src/server/guestbook/handler.ts` | 留言、点赞、审核、站主回复 |
 | `src/server/guestbook/core.ts` | 校验、同源保护、签名身份、限流 |
-| `src/server/guestbook/auth.ts` | Access JWT 与邮箱白名单 |
+| `src/server/guestbook/auth.ts` | GitHub OAuth、站主数字账号 ID 与登录会话 |
+| `migrations/guestbook/0002_admin_sessions.sql` | 可撤销的管理会话，仅保存随机凭证的摘要 |
 | `migrations/guestbook/0001_init.sql` | 数据库结构 |
 | `tests/guestbook/` | 数据约束和主要安全/业务流程测试 |
 
@@ -21,11 +22,15 @@
 
 1. 创建独立 preview / production D1，查询并核实真实 UUID。`00000000-0000-0000-0000-000000000000` 是无效占位，禁止部署。分别应用 `migrations/guestbook/` 迁移，并核验表结构。
 2. 核对 `wrangler.jsonc` 默认、`env.preview`、`env.production` 的数据库绑定；避免测试写进正式库。
-3. 用 Cloudflare Access 保护生产和预览的 `/admin` 与 `/api/admin` 全部路径及路径变体；核验其他公开页面正常访问。取得正确 team domain 与应用 AUD。后端另设同样的管理员邮箱白名单；只保护预览域不能代替生产路径保护。
+3. 在 GitHub → Settings → Developer settings → OAuth Apps 登记 `ORANGY ZC Guestbook`。生产主页 `https://orangy-zc.pages.dev/`，回调 `https://orangy-zc.pages.dev/api/admin/guestbook/callback`，不启用设备流程。预览需独立应用，使用固定预览域名替换这两个地址中的主机名。预览站已有的 Access 保护与站内登录相互独立。
 4. 为正式域和固定预览别名配置独立 Turnstile，使用真实站点密钥。`GUESTBOOK_TURNSTILE_SECRET`、`GUESTBOOK_VISITOR_SECRET`、`GUESTBOOK_IP_SECRET` 仅存于 Cloudflare Secret，后两个应分别随机生成，至少32字符。不要提交 `.dev.vars` 或运维 secrets 文件。
-5. 设置 `GUESTBOOK_ACCESS_TEAM_DOMAIN`、`GUESTBOOK_ACCESS_AUD`、`GUESTBOOK_ADMIN_EMAILS`。管理员邮箱属于运营配置，不写入公开源码。
+5. 在对应 Pages 环境设置 `GUESTBOOK_GITHUB_CLIENT_ID` 和 `GUESTBOOK_GITHUB_CLIENT_SECRET`（加密变量），并在 `wrangler.jsonc` 对应的 `vars` 中指定站主数字 ID `GUESTBOOK_ADMIN_GITHUB_ID`。不使用邮箱或用户名鉴权，不申请仓库权限。未配置时后台拒绝访问。不要将密钥放入 Git、页面、聊天或日志。
 6. 设置准确的 `GUESTBOOK_ALLOWED_ORIGINS` 与 `GUESTBOOK_ALLOWED_HOSTNAMES`。生产为 `https://orangy-zc.pages.dev` / `orangy-zc.pages.dev`；预览需使用所验收的固定分支别名。
 7. 配置就绪后才开启 `GUESTBOOK_ENABLED=true` 并重新部署。
+
+## 日常审核
+
+打开 `/admin/guestbook/`，使用站主 GitHub 账号登录。默认列出待审核留言，点「通过并公开」后访客可见。在「已公开」中可以保存站主回复或隐藏留言；拒绝后可恢复到待审核。操作结束点「退出登录」。登录有效期为八小时，退出即时撤销。管理页本身是公开静态页面，审核数据和修改操作由服务端逐次验证身份。
 
 ## 实际验收
 

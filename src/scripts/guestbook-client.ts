@@ -1,11 +1,14 @@
 import type {GuestbookMessage} from '../shared/guestbook';
+export class ApiError extends Error {
+  constructor(public code: string, message: string) { super(message); }
+}
 export async function api<T>(path:string,method='GET',body?:unknown):Promise<T> {
   let response:Response;
   try {response=await fetch(path,{method,credentials:'same-origin',cache:'no-store',headers:method==='GET'?{Accept:'application/json'}:{Accept:'application/json','Content-Type':'application/json'},...(method!=='GET'?{body:JSON.stringify(body??{})}:{}),signal:AbortSignal.timeout(18000)});}
   catch {throw new Error('暂时无法连接，你填写的内容会保留，请稍后重试。');}
   if(!response.headers.get('Content-Type')?.includes('application/json')) throw new Error('请先登录站主管理，或刷新后重试。');
   const result=await response.json();
-  if(!response.ok||!result.ok)throw new Error(result.error?.message||'操作没有完成，请稍后重试。');
+  if(!response.ok||!result.ok)throw new ApiError(result.error?.code, result.error?.message||'操作没有完成，请稍后重试。');
   return result.data as T;
 }
 export function element<K extends keyof HTMLElementTagNameMap>(tag:K,className:string,content?:string) {

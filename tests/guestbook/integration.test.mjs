@@ -5,18 +5,25 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
-import { generateKeyPair, exportJWK, SignJWT } from 'jose';
-let mf, db, temp, privateKey;
+import { createHash } from 'node:crypto';
+let mf, db, temp;
+const challenges = new Map();
 const origin='https://site.example';
-const env={GUESTBOOK_ENABLED:'true',GUESTBOOK_TURNSTILE_SITE_KEY:'test-sitekey',GUESTBOOK_TURNSTILE_SECRET:'test-secret',GUESTBOOK_VISITOR_SECRET:'test-visitor-secret-that-is-at-least-32-characters',GUESTBOOK_IP_SECRET:'test-ip-secret-that-is-at-least-32-characters',GUESTBOOK_ALLOWED_ORIGINS:origin,GUESTBOOK_ALLOWED_HOSTNAMES:'site.example',GUESTBOOK_ACCESS_TEAM_DOMAIN:'test-team.cloudflareaccess.com',GUESTBOOK_ACCESS_AUD:'test-audience',GUESTBOOK_ADMIN_EMAILS:'admin@example.com'};
+const env={GUESTBOOK_ENABLED:'true',GUESTBOOK_TURNSTILE_SITE_KEY:'test-sitekey',GUESTBOOK_TURNSTILE_SECRET:'test-secret',GUESTBOOK_VISITOR_SECRET:'test-visitor-secret-that-is-at-least-32-characters',GUESTBOOK_IP_SECRET:'test-ip-secret-that-is-at-least-32-characters',GUESTBOOK_ALLOWED_ORIGINS:origin,GUESTBOOK_ALLOWED_HOSTNAMES:'site.example',GUESTBOOK_GITHUB_CLIENT_ID:'test-client',GUESTBOOK_GITHUB_CLIENT_SECRET:'test-secret',GUESTBOOK_ADMIN_GITHUB_ID:'1234'};
 before(async()=>{
   temp=await mkdtemp(join(tmpdir(),'orangy-guestbook-'));
-  const {publicKey,privateKey:key}=await generateKeyPair('RS256');privateKey=key;
-  const jwk=await exportJWK(publicKey);jwk.kid='test-key';jwk.alg='RS256';jwk.use='sig';
   const built=await build({stdin:{contents:"import {handle} from './src/server/guestbook/handler.ts'; export default {fetch:handle};",resolveDir:process.cwd()},bundle:true,format:'esm',platform:'browser',target:'es2022',write:false});
   mf=new Miniflare(convertV4MiniflareOptions({modules:true,script:built.outputFiles[0].text,compatibilityDate:'2026-12-09',d1Databases:{GUESTBOOK_DB:'test-db'},bindings:env,outboundService:async req=>{
     const url=new URL(req.url);
-    if(url.hostname==='test-team.cloudflareaccess.com')return Response.json({keys:[jwk]});
+    if(url.href==='https://github.com/login/oauth/access_token') {
+      const form=new URLSearchParams(await req.text());
+      const code=form.get('code');
+      const challenge=createHash('sha256').update(form.get('code_verifier')).digest('base64url');
+      if(challenges.get(code)!==challenge || form.get('client_secret')!=='test-secret' || form.get('redirect_uri')!==origin+'/api/admin/guestbook/callback')return Response.json({error:'invalid'});
+      challenges.delete(code);
+      return Response.json({access_token:code.startsWith('owner')?'owner-test':'other-test'});
+    }
+    if(url.href==='https://api.github.com/user')return Response.json({id:req.headers.get('authorization')==='Bearer owner-test'?1234:5678});
     if(url.hostname==='challenges.cloudflare.com'){
       const input=await req.json();
       return Response.json({success:input.response==='valid-token',hostname:input.response==='wrong-host'?'elsewhere.example':'site.example',action:'guestbook_submit'});
@@ -24,7 +31,7 @@ before(async()=>{
     return new Response('unexpected outbound request',{status:500});
   }}));
   db=await mf.getD1Database('GUESTBOOK_DB');
-  const schema=await readFile('migrations/guestbook/0001_init.sql','utf8');
+  const schema=await readFile('migrations/guestbook/0001_init.sql','utf8')+await readFile('migrations/guestbook/0002_admin_sessions.sql','utf8');
   await db.batch(schema.split(';').map(s=>s.trim()).filter(Boolean).map(sql=>db.prepare(sql)));
 });
 after(async()=>{await mf?.dispose();if(temp)await rm(temp,{recursive:true,force:true});});
@@ -33,8 +40,24 @@ async function request(path,method='GET',body,headers={}){
   return {res,json:await res.json()};
 }
 async function session(){const result=await request('/api/guestbook/session','POST',{});assert.equal(result.res.status,200);const cookie=result.res.headers.get('Set-Cookie').split(';')[0];return cookie;}
-async function adminToken(options={}){
-  return new SignJWT({email:options.email||'admin@example.com'}).setProtectedHeader({alg:'RS256',kid:'test-key'}).setIssuer('https://test-team.cloudflareaccess.com').setAudience(options.audience||'test-audience').setSubject('admin-test').setIssuedAt().setExpirationTime(options.expired?0:Math.floor(Date.now()/1000)+3600).sign(privateKey);
+async function oauth(who='owner',wrongState=false){
+  const start=await mf.dispatchFetch(origin+'/api/admin/guestbook/login',{redirect:'manual'});
+  const next=new URL(start.headers.get('location'));
+  assert.equal(next.origin,'https://github.com');
+  assert.equal(next.searchParams.get('scope'),'');
+  assert.equal(next.searchParams.get('code_challenge_method'),'S256');
+  const code=who+crypto.randomUUID();
+  challenges.set(code,next.searchParams.get('code_challenge'));
+  const state=wrongState?'wrong':next.searchParams.get('state');
+  const Cookie=start.headers.get('set-cookie').split(';')[0];
+  return mf.dispatchFetch(`${origin}/api/admin/guestbook/callback?state=${state}&code=${code}`,{redirect:'manual',headers:{Cookie}});
+}
+async function owner(){
+  const result=await oauth();
+  assert.equal(result.headers.get('location'),'/admin/guestbook/');
+  const cookie=result.headers.getSetCookie().find(v=>v.startsWith('__Host-ozc_admin='));
+  assert.match(cookie,/Secure; HttpOnly; SameSite=Lax/);
+  return {Cookie:cookie.split(';')[0]};
 }
 const payload=(extra={})=>({nickname:'路过的朋友',body:'你好，山水之间。',contextKey:'guestbook',submissionKey:crypto.randomUUID(),turnstileToken:'valid-token',...extra});
 async function submit(cookie,body=payload()){return request('/api/guestbook/messages','POST',body,{Cookie:cookie});}
@@ -69,16 +92,24 @@ test('submission starts pending, stays private and retries are idempotent',async
 test('rapid independent submissions are rate limited',async()=>{
   const cookie=await session();assert.equal((await submit(cookie)).res.status,201);assert.equal((await submit(cookie)).res.status,429);
 });
-test('all admin mutations require a verified identity, audience and expiry',async()=>{
+test('GitHub callback requires a matching state and the configured numeric account ID',async()=>{
+  assert.match((await oauth('owner',true)).headers.get('location'),/login=expired/);
+  assert.match((await oauth('other')).headers.get('location'),/login=denied/);
   const id=await seed();const path=`/api/admin/guestbook/messages/${id}/status`;
   assert.equal((await request(path,'PATCH',{status:'hidden',version:1})).res.status,401);
-  assert.equal((await request(path,'PATCH',{status:'hidden',version:1},{'Cf-Access-Jwt-Assertion':'forged'})).res.status,403);
-  for(const options of [{audience:'wrong'},{email:'stranger@example.com'},{expired:true}]){
-    assert.equal((await request(path,'PATCH',{status:'hidden',version:1},{'Cf-Access-Jwt-Assertion':await adminToken(options)})).res.status,403);
-  }
+  assert.equal((await request(path,'PATCH',{status:'hidden',version:1},{Cookie:await session()})).res.status,401);
+});
+test('admin sessions are revoked by logout and expire after eight hours', async()=>{
+  const path='/api/admin/guestbook/messages', headers=await owner();
+  assert.equal((await request(path,'GET',null,headers)).res.status,200);
+  assert.equal((await request('/api/admin/guestbook/logout','POST',{},headers)).res.status,200);
+  assert.equal((await request(path,'GET',null,headers)).res.status,401);
+  const later=await owner();
+  await db.prepare('UPDATE guestbook_admin_sessions SET expires_at=0').run();
+  assert.equal((await request(path,'GET',null,later)).res.status,401);
 });
 test('approval, reply and hide form a complete moderation workflow',async()=>{
-  const id=await seed('pending'),headers={'Cf-Access-Jwt-Assertion':await adminToken()};
+  const id=await seed('pending'),headers=await owner();
   const approve=await request(`/api/admin/guestbook/messages/${id}/status`,'PATCH',{status:'approved',version:1},headers);assert.equal(approve.res.status,200);
   const reply=await request(`/api/admin/guestbook/messages/${id}/reply`,'PUT',{body:'谢谢你。',version:2},headers);assert.equal(reply.res.status,200);
   let list=await request('/api/guestbook/messages');let item=list.json.data.messages.find(m=>m.id===id);assert.equal(item.reply.body,'谢谢你。');assert.equal(item.body,'<script>alert(1)</script>');assert(!('status' in item));assert(!('visitor_key' in item));
@@ -87,7 +118,7 @@ test('approval, reply and hide form a complete moderation workflow',async()=>{
   const audits=await db.prepare('SELECT COUNT(*) AS n FROM guestbook_admin_audit WHERE message_id=?').bind(id).first();assert.equal(audits.n,3);
 });
 test('stale moderation versions cannot overwrite newer changes or create false audits',async()=>{
-  const id=await seed('pending'),headers={'Cf-Access-Jwt-Assertion':await adminToken()};const path=`/api/admin/guestbook/messages/${id}/status`;
+  const id=await seed('pending'),headers=await owner();const path=`/api/admin/guestbook/messages/${id}/status`;
   const results=await Promise.all([request(path,'PATCH',{status:'approved',version:1},headers),request(path,'PATCH',{status:'rejected',version:1},headers)]);
   assert.deepEqual(results.map(r=>r.res.status).sort(),[200,409]);
   const audits=await db.prepare('SELECT COUNT(*) AS n FROM guestbook_admin_audit WHERE message_id=?').bind(id).first();assert.equal(audits.n,1);

@@ -1,5 +1,5 @@
 import type { GuestbookMessage, MessageStatus } from '../../shared/guestbook';
-import { admin } from './auth';
+import { admin, authRoute } from './auth';
 import { checkOrigin,hash,HttpError,ipKey,notFound,rate,readJson,ready,text,uuid,values,visitor,writable,type Env } from './core';
 type Row={id:string;nickname:string;body:string;created_at:number;approved_at:number|null;status:MessageStatus;version:number;likes:number;liked:number;reply_body:string|null;reply_updated:number|null;payload_hash:string};
 const projection=`m.id,m.nickname,m.body,m.created_at,m.approved_at,m.status,m.version,
@@ -41,9 +41,13 @@ export async function handle(request:Request,env:Env):Promise<Response> {
   try {
     const url=new URL(request.url), path=url.pathname.replace(/\/$/,'');
     const privateView=path.startsWith('/api/admin/guestbook');
-    const actor=privateView?await admin(request,env):'';
     ready(env);
     if(request.method!=='GET') checkOrigin(request,env);
+    if(privateView) {
+      const response=await authRoute(request,env,url,path);
+      if(response) return response;
+    }
+    const actor=privateView?await admin(request,env):'';
     if(path==='/api/guestbook/session' && request.method==='POST') {
       await readJson(request);
       if(env.GUESTBOOK_ENABLED!=='true') return json({enabled:false,siteKey:''});

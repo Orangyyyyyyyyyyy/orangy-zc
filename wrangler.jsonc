@@ -29,6 +29,7 @@
       "vars": {
         "GUESTBOOK_ENABLED": "false",
         "GUESTBOOK_ALLOWED_ORIGINS": "https://orangy-zc.pages.dev",
+        "GUESTBOOK_ADMIN_GITHUB_ID": "293731303",
         "GUESTBOOK_ALLOWED_HOSTNAMES": "orangy-zc.pages.dev",
         "GUESTBOOK_TURNSTILE_SITE_KEY": "0x4AAAAAAGoqhglQIoZSblCN"
       }
