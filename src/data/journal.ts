@@ -1,4 +1,6 @@
 export interface JournalEntry {
+  /** 草稿设为 false，不进入公开列表和山水印记。 */
+  published?: boolean;
   date: string;
   category: string;
   title: string;

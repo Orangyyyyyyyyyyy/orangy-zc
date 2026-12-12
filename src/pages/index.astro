@@ -2,6 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSection from "../components/Hero/HeroSection.astro";
 import { projects } from "../data/projects";
+import LandscapeLedger from "../components/Hero/LandscapeLedger.astro";
+import { sectionMottos } from "../config/copy";
 import { siteConfig } from "../config/site";
 import "../styles/parallax.css";
 import "../styles/hero.css";
@@ -28,6 +30,7 @@ const facts = [
   preloadHero
 >
   <HeroSection />
+  <LandscapeLedger />
 
   <!-- 01 · 关于 ------------------------------------------------------------ -->
   <section class="sec" id="about">
@@ -136,8 +139,7 @@ const facts = [
 
       <div class="contact__grid">
         <p class="contact__lead" data-reveal>
-          如果你也在做一些「非做不可」的东西，<br />
-          欢迎写信给我。
+          {sectionMottos.contact}
         </p>
 
         <div data-reveal data-reveal-delay="100">

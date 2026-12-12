@@ -79,6 +79,8 @@ tools/landscape-pipeline/    从素材包生成底图与图层的脚本
 ## 改哪里
 
 - 站点名 / 描述 / 邮箱 / GitHub：`src/config/site.ts`
+- [内容发布与山水生长](docs/CREATION-GROWTH.md)
+- 栏目标语与生长宣言：`src/config/copy.ts`
 - 首页首屏文案：`src/components/Hero/HeroIntroduction.astro`
 - 首页正文文案（关于 / 理念 / 联系）：`src/pages/index.astro`
 - 精选作品出现在首页的顺序：`src/pages/index.astro` 的 `featuredSlugs`

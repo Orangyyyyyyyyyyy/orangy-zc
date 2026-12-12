@@ -6,6 +6,7 @@ import {
   landscapeLqip,
   shiftRatio,
 } from "../../config/landscape";
+import LandscapeGrowth from "./LandscapeGrowth.astro";
 import ParallaxLayer from "./ParallaxLayer.astro";
 
 const { width, height } = landscapeCanvas;
@@ -35,6 +36,8 @@ const { width, height } = landscapeCanvas;
   </div>
 
   {landscapeLayers.map((layer) => <ParallaxLayer layer={layer} />)}
+
+  <LandscapeGrowth />
 
   <div class="ink-scene__mist" aria-hidden="true"></div>
   <div class="ink-scene__grain" aria-hidden="true"></div>

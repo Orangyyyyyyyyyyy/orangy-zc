@@ -1,37 +1,15 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-const demos = [
-  {
-    no: "01",
-    href: "/demo/workspace/",
-    title: "个人工作台",
-    note: "仪表板 · 新闻示例 · 任务与打卡（演示数据）",
-  },
-  {
-    no: "02",
-    href: "/demo/crawler/",
-    title: "拾取 Harvester",
-    note: "粘贴一个网址，看任务从扫描走到归档（模拟）",
-  },
-  {
-    no: "03",
-    href: "/demo/shanhai/",
-    title: "山海司 · 巡荒录",
-    note: "可直接开局的卡牌 demo",
-  },
-  {
-    no: "04",
-    href: "/demo/cardshop/",
-    title: "卡牌店模拟经营",
-    note: "开一间店，从进货开始（浏览器版）",
-  },
-];
+import { experiments } from "../../data/experiments";
+import { sectionMottos } from "../../config/copy";
+const demos = experiments.filter((item) => item.completed);
 ---
 <BaseLayout title="数字实验室 · ORANGY ZC">
   <section class="page-shell">
     <span class="page-kicker">DIGITAL LAB</span>
     <h1 class="page-title">数字实验室</h1>
+    <p class="section-motto">{sectionMottos.lab}</p>
     <p class="page-intro">
       一些关于 AI、代码、数据与创意的交互实验。下面这四个是可以直接点开用的——都是作品集里项目的在线 demo，
       数据只存在你自己的浏览器里。

@@ -1,0 +1,16 @@
+---
+import { landscapeGrowth } from '../../data/landscape-growth';
+import { growthMotto } from '../../config/copy';
+const groups = [
+  { kind: 'project', label: '山间有作品', unit: '处灯火' },
+  { kind: 'experiment', label: '天上有好奇', unit: '颗星辰' },
+  { kind: 'note', label: '纸上有思绪', unit: '枚印记' },
+];
+---
+<section class="growth-ledger" aria-labelledby="growth-title">
+  <div class="growth-ledger__intro"><span>AN EVER-GROWING LANDSCAPE</span><h2 id="growth-title">{growthMotto}</h2><p>一件作品，一处灯火；一次实验，一颗星辰；一篇文章，一枚印记。</p></div>
+  <details class="growth-ledger__details">
+    <summary><span>翻开山水里的创作</span><span class="growth-ledger__counts">{groups.map((group) => <span>{landscapeGrowth.filter((mark) => mark.kind === group.kind).length} {group.unit}</span>)}</span><span aria-hidden="true">＋</span></summary>
+    <div class="growth-ledger__groups">{groups.map((group) => <div><h3>{group.label}</h3><ul>{landscapeGrowth.filter((mark) => mark.kind === group.kind).map((mark) => <li><a href={mark.href}>{mark.title}<span aria-hidden="true"> ↗</span></a></li>)}</ul>{!landscapeGrowth.some((mark) => mark.kind === group.kind) && <p>留白，等下一次创造。</p>}</div>)}</div>
+  </details>
+</section>

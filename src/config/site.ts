@@ -2,7 +2,7 @@ export const siteConfig = {
   name: "ORANGY ZC",
   shortName: "O.ZC",
   description: "一个关于创造、探索与数字实验的个人空间。",
-  tagline: "在想法与现实之间，创造属于自己的数字世界。",
+  tagline: "让网站随着你的创造而生长。",
   githubUrl: "https://github.com/Orangyyyyyyyyyyy",
   email: "3918692853@qq.com",
 };

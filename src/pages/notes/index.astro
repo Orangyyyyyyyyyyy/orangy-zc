@@ -1,4 +1,5 @@
 ---
+import { sectionMottos } from "../../config/copy";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { journal } from "../../data/journal";
 ---
@@ -6,16 +7,17 @@ import { journal } from "../../data/journal";
   <section class="page-shell">
     <span class="page-kicker">NOTES & JOURNAL</span>
     <h1 class="page-title">随笔与记录</h1>
+    <p class="section-motto">{sectionMottos.notes}</p>
     <p class="page-intro">技术学习、开发记录、灵感片段，以及值得留下来的思考。</p>
 
     {
-      journal.length > 0 ? (
+      journal.filter((entry) => entry.published !== false).length > 0 ? (
         <ul class="note-list">
-          {journal.map((entry) => (
+          {journal.filter((entry) => entry.published !== false).map((entry) => (
             <li class="note-item">
               <span class="note-date">{entry.date}</span>
               <div>
-                <h2 class="note-title">{entry.title}</h2>
+                <h2 class="note-title"><a href={entry.href}>{entry.title}</a></h2>
                 <p class="note-excerpt">{entry.excerpt}</p>
               </div>
               <span class="note-cat">{entry.category}</span>
