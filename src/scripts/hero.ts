@@ -1,14 +1,3 @@
-/**
- * 首页交互：水墨视差、导航状态、滚动淡入。
- *
- * 设计约束
- * - 每帧只写两个 CSS 变量（--px / --py），图层位移在 CSS 里各自计算，
- *   因此不会触发任何框架层面的重复渲染。
- * - 位移用指数阻尼插值，帧率无关；鼠标停下后缓慢回到原位，不会跳。
- * - 没有精确指针（触屏 / 手写笔）时切换成极慢的环境漂移，不监听鼠标。
- * - 开启 prefers-reduced-motion 时整套视差关闭，画面保持静止。
- */
-
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
@@ -21,7 +10,7 @@ function initParallax(hero: HTMLElement, scene: HTMLElement, reduce: MediaQueryL
   let raf = 0;
   let last = 0;
   let onScreen = true;
-  let awake = false;
+  let idle = 0;
 
   const ambient = () => !fine.matches;
 
@@ -47,7 +36,7 @@ function initParallax(hero: HTMLElement, scene: HTMLElement, reduce: MediaQueryL
     }
 
     const settledTarget = state.tx === 0 && state.ty === 0;
-    const rate = !fine.matches ? 1.1 : settledTarget ? 1.9 : 4.6;
+    const rate = !fine.matches ? 1.1 : settledTarget ? 2.8 : 7.2;
     const k = 1 - Math.exp(-dt * rate);
 
     state.x += (state.tx - state.x) * k;
@@ -62,8 +51,7 @@ function initParallax(hero: HTMLElement, scene: HTMLElement, reduce: MediaQueryL
     const settled =
       Math.abs(state.tx - state.x) < 0.0004 && Math.abs(state.ty - state.y) < 0.0004;
 
-    if ((!ambient() && settled && state.tx === 0 && state.ty === 0) || !onScreen) {
-      awake = false;
+    if ((!ambient() && settled) || !onScreen) {
       last = 0;
       return;
     }
@@ -71,33 +59,33 @@ function initParallax(hero: HTMLElement, scene: HTMLElement, reduce: MediaQueryL
   };
 
   const wake = () => {
-    if (raf || reduce.matches || !onScreen) return;
-    if (!awake) {
-      awake = true;
-      last = 0;
-    }
+    if (raf || reduce.matches || !onScreen || document.hidden) return;
     raf = requestAnimationFrame(tick);
   };
 
   const onPointerMove = (event: PointerEvent) => {
-    if (ambient() || reduce.matches) return;
-    if (event.pointerType === "touch") return;
+    if (ambient() || reduce.matches || !onScreen || event.pointerType !== "mouse") return;
+    clearTimeout(idle);
+    idle = window.setTimeout(rest, 1050);
     state.tx = clamp((event.clientX / window.innerWidth) * 2 - 1, -1, 1);
     state.ty = clamp((event.clientY / window.innerHeight) * 2 - 1, -1, 1);
     wake();
   };
 
   const rest = () => {
+    clearTimeout(idle);
     state.tx = 0;
     state.ty = 0;
     wake();
   };
 
-  const onLeave = () => rest();
-
-  const onModeChange = () => {
+  const reset = () => {
+    cancelAnimationFrame(raf);
+    clearTimeout(idle);
+    last = raf = state.x = state.y = 0;
     state.tx = 0;
     state.ty = 0;
+    write();
     wake();
   };
 
@@ -105,54 +93,25 @@ function initParallax(hero: HTMLElement, scene: HTMLElement, reduce: MediaQueryL
   write();
 
   window.addEventListener("pointermove", onPointerMove, { passive: true });
-  document.addEventListener("pointerleave", onLeave);
-  window.addEventListener("blur", onLeave);
+  document.addEventListener("pointerleave", rest);
+  window.addEventListener("blur", rest);
   window.addEventListener("resize", measure, { passive: true });
-  fine.addEventListener("change", onModeChange);
-  reduce.addEventListener("change", onModeChange);
+  fine.addEventListener("change", reset);
+  reduce.addEventListener("change", reset);
 
   const visibility = new IntersectionObserver(
     (entries) => {
       onScreen = entries.some((entry) => entry.isIntersecting);
-      if (!onScreen) {
-        state.tx = 0;
-        state.ty = 0;
-        state.x = 0;
-        state.y = 0;
-        write();
-        return;
-      }
-      wake();
+      scene.classList.toggle("in-view", onScreen);
+      if (!onScreen) reset();
+      else wake();
     },
     { rootMargin: "10% 0px" }
   );
   visibility.observe(hero);
 
-  const onDocVisibility = () => {
-    if (document.hidden) {
-      state.x = 0;
-      state.y = 0;
-      write();
-      return;
-    }
-    last = 0;
-    wake();
-  };
-  document.addEventListener("visibilitychange", onDocVisibility);
-
+  document.addEventListener("visibilitychange", reset);
   wake();
-
-  return () => {
-    window.removeEventListener("pointermove", onPointerMove);
-    document.removeEventListener("pointerleave", onLeave);
-    window.removeEventListener("blur", onLeave);
-    window.removeEventListener("resize", measure);
-    fine.removeEventListener("change", onModeChange);
-    reduce.removeEventListener("change", onModeChange);
-    document.removeEventListener("visibilitychange", onDocVisibility);
-    visibility.disconnect();
-    if (raf) cancelAnimationFrame(raf);
-  };
 }
 
 function initScrollChrome(hero: HTMLElement) {
@@ -175,41 +134,6 @@ function initScrollChrome(hero: HTMLElement) {
   apply();
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll, { passive: true });
-
-  return () => {
-    window.removeEventListener("scroll", onScroll);
-    window.removeEventListener("resize", onScroll);
-    if (scheduled) cancelAnimationFrame(scheduled);
-  };
-}
-
-function initReveal() {
-  const items = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-  if (!items.length) return;
-
-  const showAll = () => items.forEach((item) => item.classList.add("is-in"));
-
-  if (!("IntersectionObserver" in window)) {
-    showAll();
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target as HTMLElement;
-        const delay = Number(el.dataset.revealDelay ?? 0);
-        window.setTimeout(() => el.classList.add("is-in"), delay);
-        observer.unobserve(el);
-      });
-    },
-    { rootMargin: "0px 0px -12% 0px", threshold: 0.12 }
-  );
-
-  items.forEach((item) => observer.observe(item));
-  // 兜底：任何异常情况下 2.5s 后内容都要可见
-  window.setTimeout(showAll, 2500);
 }
 
 function initSceneReady(scene: HTMLElement) {
@@ -241,5 +165,4 @@ export function initHero() {
   }
 
   initScrollChrome(hero);
-  initReveal();
 }

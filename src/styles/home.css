@@ -430,20 +430,6 @@
   color: var(--orange);
 }
 
-/* --------------------------------------------------------------- 淡入 */
-.has-js [data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0);
-  transition:
-    opacity 900ms var(--ease-ink),
-    transform 900ms var(--ease-ink);
-}
-
-.has-js [data-reveal].is-in {
-  opacity: 1;
-  transform: none;
-}
-
 /* --------------------------------------------------------------- 响应式 */
 @media (max-width: 900px) {
   .sec {
@@ -493,12 +479,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .has-js [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
   .work__cover img,
   .journal__item {
     transition: none;
