@@ -36,9 +36,11 @@ src/
     notes/index.astro        随笔与记录
     about.astro              关于我
     404.astro                404
-  scripts/hero.ts            视差调度、导航滚动状态、板块淡入
+  scripts/hero.ts            首屏视差调度、导航滚动状态
+  scripts/motion.ts          指针笔迹、点击波纹、卡片跟随、滚动进度与入场
   styles/
     global.css               配色、字体、页头页脚、通用排版
+    motion.css               全站动效、交互状态与减少动态模式
     hero.css                 首屏版式、按钮、滚动提示
     parallax.css             图层机制与太阳 / 仙鹤 / 松树 / 云雾的细微动态
     home.css                 首页正文板块
@@ -87,6 +89,12 @@ tools/landscape-pipeline/    从素材包生成底图与图层的脚本
 - 图层坐标与视差幅度：`src/config/landscape.ts`
 - 配色与字体：`src/styles/global.css`
 - 首屏版式：`src/styles/hero.css`；图层动画：`src/styles/parallax.css`
+
+## 动效维护
+
+使用 `BaseLayout` 的主站页面自动加载动效。独立演示项目保留自己的鼠标和触屏交互。
+给需要滚动入场的内容块加 `data-reveal`，可用 `data-reveal-delay="90"` 设置毫秒延迟（上限 180）。
+触屏不启用鼠标笔迹；系统开启“减少动态效果”时停用指针、入场和景深动画。发布前用键盘、手机菜单和作品筛选检查链接仍可操作。
 
 ## 部署
 

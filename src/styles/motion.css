@@ -1,0 +1,132 @@
+/* 全站动效独立于页面布局。指针层不接收事件，不影响选择文字和链接命中。 */
+:root { --flow: cubic-bezier(.2,.72,.22,1); }
+.ink-pointer, .reading-progress {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+}
+.ink-pointer { overflow: hidden; color: var(--orange); }
+.ink-pointer svg { display: block; fill: #75452c; opacity: .53; }
+.ink-tip {
+  position: absolute;
+  left: -10px;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  transition: opacity .18s;
+}
+.tracking .ink-tip { opacity: 1; }
+.ink-tip::before {
+  content: '';
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #b4502fc9;
+  border-radius: 50% 46% 51% 48%;
+  transition: transform .32s var(--flow), background-color .25s;
+}
+.over-link .ink-tip::before { transform: rotate(48deg) scale(1.65); background: #ce754014; }
+.ink-pointer i, .ink-pointer i::after {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  margin: -27px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  animation: drop .62s ease-out both;
+}
+.ink-pointer i::after { content: ''; top: 50%; left: 50%; animation-delay: 110ms; }
+.ink-pointer .water { width: 154px; height: 42px; margin: -21px -77px; color: #625538; animation-duration: .92s; }
+.ink-pointer .water::after { width: 68%; height: 68%; margin: 0; inset: 16%; animation: none; opacity: .7; }
+@keyframes drop {
+  from { transform: scale(.1); opacity: .85; }
+  to { transform: scale(1.12); opacity: 0; }
+}
+.reading-progress {
+  bottom: auto;
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #904728, var(--orange) 94%, #da945b);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main { animation: paper-in .32s var(--flow); }
+  @keyframes paper-in { from { opacity: .35; } }
+  @keyframes brush-in { from { opacity: 0; translate: 0 16px; } }
+  @keyframes unfurl { from { scale: 0 1; } }
+  .ink-enter, .hero__intro > *, .page-title, .page-kicker, .section-motto, .page-intro,
+  .w-hero-sub, .w-meta, .d-head > :not(.d-cover), .mobile-menu[open] .mobile-nav,
+  .growth-ledger__details[open] .growth-ledger__groups {
+    animation: brush-in .65s var(--flow) var(--enter-delay, 0ms) backwards;
+  }
+  .ink-enter:focus-within, .hero__actions:focus-within, .d-head > .d-actions:focus-within { animation: none; }
+  .hero__title, .page-title, .d-title, .lab-row:nth-child(2) { --enter-delay: 65ms; }
+  .hero__motto, .section-motto, .d-en { --enter-delay: 125ms; }
+  .hero__sub, .page-intro, .d-tagline, .w-hero-sub { --enter-delay: 175ms; }
+  .hero__actions, .d-actions, .w-meta { --enter-delay: 225ms; }
+  .hero__eyebrow-rule { transform-origin: left; animation: unfurl .8s var(--flow) backwards; }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 2px;
+    height: 1px;
+    background: var(--orange);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale .35s var(--flow);
+  }
+  .nav-link:is(:hover, :focus-visible, .active)::after { scale: 1; }
+  .nav-cn, .footer-column a, .sec__more span, .growth-ledger summary > :last-child,
+  .mobile-menu summary span, .note-title a, .d-pager a, .w-chip, .btn, .text-link {
+    transition: translate .32s var(--flow), rotate .32s var(--flow), scale .25s var(--flow),
+      color .22s, border-color .22s, background-color .22s;
+  }
+  .nav-link:is(:hover, :focus-visible) .nav-cn { translate: 0 -2px; }
+  .footer-column a:hover, .sec__more:hover span { translate: 4px 0; }
+  .mobile-menu[open] summary span:first-child { translate: 0 3.5px; rotate: 45deg; }
+  .mobile-menu[open] summary span:last-child { translate: 0 -3.5px; rotate: -45deg; }
+  .growth-ledger__details[open] summary > :last-child { rotate: 45deg; }
+  .growth-mark use { transform-origin: center; transform-box: fill-box; transition: scale .4s var(--flow), filter .35s; }
+  .growth-mark:is(:hover, :focus-visible) use { scale: 1.38; filter: drop-shadow(0 0 5px #ffc16b); }
+  .growth-mark--experiment use { animation: glimmer 5s ease-in-out infinite; }
+  .growth-mark:nth-of-type(even) use { animation-delay: -2.3s; }
+  .growth-mark:nth-of-type(3n) use { animation-delay: -3.6s; }
+  @keyframes glimmer { 50% { opacity: .54; } }
+  .ink-layer--boat img { animation: drift-boat 10s ease-in-out infinite; }
+  @keyframes drift-boat { 50% { translate: 2.2% -1.8%; rotate: -.65deg; } }
+  .ink-scene:not(.in-view) :is(img, use, .ink-scene__mist) { animation-play-state: paused; }
+  :is(.btn, .w-chip, .text-link, .lab-item, .d-pager a):active { scale: .97; }
+  .note-title a:hover { color: var(--orange); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.btn, .text-link, .d-pager a):hover {
+    translate: calc((var(--mx, .5) - .5) * 9px) calc((var(--my, .5) - .5) * 6px);
+  }
+  :is(.work__cover, .w-cover) img { transition: transform .55s var(--flow), filter .5s, translate .35s var(--flow); }
+  :is(.work, .w-card):hover :is(.work__cover, .w-cover) img {
+    translate: calc((.5 - var(--mx, .5)) * 3%) calc((.5 - var(--my, .5)) * 3%);
+    transform: scale(1.055);
+  }
+  .lab-item { position: relative; }
+  .lab-item::before, .w-cover::after, .work__cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(ellipse 48% 74% at calc(var(--mx, .5) * 100%) calc(var(--my, .5) * 100%), #ffdfa345, transparent);
+    opacity: 0;
+    transition: opacity .32s;
+  }
+  .lab-item:hover::before, .w-card:hover .w-cover::after, .work:hover .work__cover::before { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-pointer, .reading-progress { display: none; }
+  body .w-card:hover, body .w-card:hover .w-cover img, body .work:hover .work__cover img,
+  body .btn:hover .btn__icon, body .w-card:hover .w-arrow, body .d-tech span:hover, body .lab-item:hover .lab-go { transform: none; }
+}
