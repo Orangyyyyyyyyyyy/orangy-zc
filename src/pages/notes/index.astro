@@ -2,13 +2,13 @@
 import { sectionMottos } from "../../config/copy";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { journal } from "../../data/journal";
+import InkChapter from '../../components/InkChapter.astro';
 ---
 <BaseLayout title="随笔与记录 · ORANGY ZC">
   <section class="page-shell">
-    <span class="page-kicker">NOTES & JOURNAL</span>
-    <h1 class="page-title">随笔与记录</h1>
-    <p class="section-motto">{sectionMottos.notes}</p>
-    <p class="page-intro">技术学习、开发记录、灵感片段，以及值得留下来的思考。</p>
+    <InkChapter scene="notes" title="随笔与记录" kicker="NOTES & JOURNAL" seal="拾墨" motto={sectionMottos.notes}>
+      <p class="page-intro">技术学习、开发记录、灵感片段，以及值得留下来的思考。</p>
+    </InkChapter>
 
     {
       journal.filter((entry) => entry.published !== false).length > 0 ? (
@@ -43,9 +43,8 @@ import { journal } from "../../data/journal";
   .note-empty {
     margin: clamp(40px, 6vw, 64px) 0 0;
     padding: 26px 0;
-    border-top: 1px solid rgba(41, 39, 32, 0.14);
-    font: 13px/1.95 "Noto Serif SC", "Songti SC", serif;
-    color: var(--muted);
+    font: 15px/1.95 "Noto Serif SC", "Songti SC", serif;
+    color: var(--ink-soft);
     letter-spacing: 0.04em;
   }
 

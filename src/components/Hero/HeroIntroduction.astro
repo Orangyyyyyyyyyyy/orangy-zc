@@ -1,5 +1,6 @@
 ---
 import { sectionMottos } from "../../config/copy";
+import InkType from '../InkType.astro';
 const year = new Date().getFullYear();
 ---
 
@@ -10,8 +11,8 @@ const year = new Date().getFullYear();
   </p>
 
   <h1 class="hero__title" id="hero-title">
-    于山水之间，<br />
-    探索创造的可能<span class="hero__period" aria-hidden="true">。</span>
+    <InkType text="于山水之间，" /><br />
+    <InkType text="探索创造的可能" offset={6} /><span class="hero__period" aria-hidden="true">。</span>
   </h1>
 
   <p class="hero__motto">{sectionMottos.index}</p>

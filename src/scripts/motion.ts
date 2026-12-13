@@ -5,7 +5,7 @@ const root = document.documentElement;
 const pointer = document.querySelector<HTMLElement>('.ink-pointer')!;
 const stroke = pointer.querySelector('path')!;
 const tip = pointer.querySelector<HTMLElement>('.ink-tip')!;
-const field = '.work, .w-card, .lab-item, .btn, .text-link, .d-pager a, .letter-scene';
+const field = '.work, .w-card, .lab-item, .btn, .text-link, .d-pager a, .letter-scene, .chapter';
 const control = 'a, button, summary, [role="button"]';
 const editable = 'textarea, input, select, [contenteditable], iframe';
 type Point = {x: number; y: number; time: number};

@@ -1,0 +1,31 @@
+---
+interface Props { text: string; offset?: number }
+const { text, offset = 0 } = Astro.props;
+// Keep Latin words together when a bilingual title wraps.
+const parts = text.match(/[a-zA-Z0-9]+|./gu) ?? [];
+---
+<span class="ink-type"><span class="ink-copy">{text}</span><span aria-hidden="true">{parts.map((part,i) => part === ' ' ? ' ' : <span class="ink-glyph" style={`--beat:${offset+i}`}><span>{part}</span></span>)}</span></span>
+
+<style>
+  .ink-copy { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .ink-glyph { display:inline-block; transform-origin:center 80%; }
+  .ink-glyph > span { display:block; transition:color .2s; }
+  @media (prefers-reduced-motion:no-preference) {
+    :global(h1) .ink-glyph, :global(.ink-enter) .ink-glyph {
+      animation: write .59s ease-out calc(85ms + min(var(--beat), 12) * 61ms) backwards;
+    }
+    .ink-glyph:is(:hover,:active) > span { color:#b34128; animation:spring .56s ease; }
+    @keyframes write {
+      from { opacity:0; transform:translateY(.48em) scale(.75,1.25); }
+      48% { opacity:1; transform:translateY(-.12em) scale(.92,1.08); }
+      68% { transform:scale(1.12,.87); }
+      84% { transform:scale(.96,1.04); }
+    }
+    @keyframes spring {
+      30% { transform:scale(1.22,.78); }
+      50% { transform:scale(.84,1.16); }
+      70% { transform:scale(1.09,.91); }
+      85% { transform:scale(.96,1.04); }
+    }
+  }
+</style>

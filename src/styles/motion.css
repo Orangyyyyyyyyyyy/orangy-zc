@@ -59,7 +59,7 @@
   @keyframes brush-in { from { opacity: 0; translate: 0 16px; } }
   @keyframes unfurl { from { scale: 0 1; } }
   .ink-enter, .hero__intro > *, .page-title, .page-kicker, .section-motto, .page-intro,
-  .w-hero-sub, .w-meta, .d-head > :not(.d-cover), .mobile-menu[open] .mobile-nav,
+  .w-meta, .d-head > :not(.d-cover,.chapter), .mobile-menu[open] .mobile-nav,
   .growth-ledger__details[open] .growth-ledger__groups {
     animation: brush-in .65s var(--flow) var(--enter-delay, 0ms) backwards;
   }
@@ -101,9 +101,32 @@
   .ink-scene:not(.in-view) :is(img, use, .ink-scene__mist) { animation-play-state: paused; }
   :is(.btn, .w-chip, .text-link, .lab-item, .d-pager a):active { scale: .97; }
   .note-title a:hover { color: var(--orange); }
+  @keyframes unfold-ink { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+  @keyframes press-seal {
+    from { opacity:0; transform:scale(1.85) rotate(15deg); }
+    60% { opacity:1; transform:scale(.83); }
+    82% { transform:scale(1.09); }
+  }
+  .ink-enter :is(.w-cover,.work__cover), .d-cover.ink-enter img, .d-gallery .ink-enter img {
+    animation:unfold-ink .84s var(--flow) var(--enter-delay,0ms) backwards;
+  }
+  .phil__seal.ink-enter, .w-chip[aria-pressed=true] { animation:press-seal .46s ease-out backwards; }
+  .w-chip[aria-pressed=true] { animation-duration:.32s; }
+  @supports (animation-timeline:view()) {
+    .chapter:not(:focus-within) .chapter-land, .w-card:not(:focus-within) .w-body {
+      animation:fade-ink auto linear forwards;
+      animation-timeline:view(block 70px 0px);
+      animation-range:exit 40% exit 100%;
+    }
+    @keyframes fade-ink { to { opacity:.22; translate:0 -18px; } }
+  }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .w-cover, .work__cover { transition:rotate .55s var(--flow); }
+  :is(.w-card,.work):hover :is(.w-cover,.work__cover) {
+    rotate: y calc((var(--mx,.5) - .5) * 9deg);
+  }
   :is(.btn, .text-link, .d-pager a):hover {
     translate: calc((var(--mx, .5) - .5) * 9px) calc((var(--my, .5) - .5) * 6px);
   }

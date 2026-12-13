@@ -1,0 +1,45 @@
+---
+import InkType from './InkType.astro';
+import '../styles/chapter.css';
+interface Props {
+  scene: 'works' | 'lab' | 'notes' | 'about' | 'lost' | 'detail';
+  title: string;
+  kicker: string;
+  seal: string;
+  motto?: string;
+  stops?: {no:string; title:string; href:string}[];
+}
+const { scene, title, kicker, seal, motto, stops = [] } = Astro.props;
+const night = scene === 'lab';
+const river = scene === 'notes' || scene === 'lost';
+const hills = night ? 'album/night' : river ? 'album/river' : 'guestbook/hills';
+const heights = night ? [44,32,46,22] : [71,51,62,38,23];
+const points = stops.map((stop,i) => ({...stop, x: 12 + i*76/Math.max(1,stops.length-1), y: heights[i % heights.length]}));
+---
+<header class={`chapter chapter--${scene}`}>
+  <div class="chapter-copy">
+    <slot name="top" />
+    <span class="page-kicker">{kicker}</span>
+    <h1 class:list={[{'d-title':scene==='detail'}]}><InkType text={title} /><small aria-hidden="true">{seal}</small></h1>
+    {motto && <p class="section-motto">{motto}</p>}
+    <slot />
+  </div>
+  <div class="chapter-land">
+    <div class="chapter-paint" aria-hidden="true">
+      <img class="chapter-hills" src={`/images/${hills}.webp`} alt="" />
+      {night ? <span class="chapter-moon" /> : <img class="chapter-sun" src="/images/guestbook/sun.webp" alt="" />}
+      {river ? <img class="chapter-boat" src="/images/album/skiff.webp" alt="" /> : !night && <img class="chapter-birds" src="/images/guestbook/cranes.webp" alt="" />}
+    </div>
+    {points.length > 0 && <nav class="chapter-route" aria-label={night ? '实验星图' : '作品山水索引'}>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points={points.map(p=>`${p.x},${p.y}`).join(' ')} fill="none" vector-effect="non-scaling-stroke" />
+      </svg>
+      {points.map(({x,y,no,title,href},i) => (
+        <a href={href} target={night ? '_blank' : undefined} rel={night ? 'noopener noreferrer' : undefined}
+          style={`left:${x}%;top:${y}%;--order:${i}`} aria-label={`${no} ${title}`}>
+          <span aria-hidden="true">{night ? '✦' : no}</span><b>{title}</b>
+        </a>
+      ))}
+    </nav>}
+  </div>
+</header>

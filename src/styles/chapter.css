@@ -1,0 +1,101 @@
+.page-shell:has(.chapter) { padding-top:0; }
+.chapter {
+  --seal:#aa3f27; position:relative; isolation:isolate; overflow:clip;
+  display:grid; align-items:center; min-height:clamp(360px,32vw,480px);
+  border-bottom:1px solid var(--border);
+}
+.chapter-copy { width:44%; padding:48px 0; }
+.chapter .page-kicker { color:#305852; font-size:12px; }
+.chapter h1 { margin:16px 0; font:500 76px/1.25 'Noto Serif SC','Songti SC',serif; text-wrap:balance; }
+.chapter h1 small {
+  display:inline-block; margin-left:14px; vertical-align:middle; writing-mode:vertical-rl;
+  padding:5px 3px; font:600 14px/1.35 'Noto Serif SC',serif; background:var(--seal); color:var(--paper);
+  rotate:4deg; outline:1px solid var(--seal); outline-offset:2px; border-radius:2px;
+}
+.chapter .section-motto { color:var(--seal); margin:16px 0; }
+.chapter .page-intro { color:#585850; font-size:15px; max-width:30em; margin-bottom:0; }
+.chapter--detail .chapter-copy { width:59%; }
+.chapter--detail h1 { font-size:58px; }
+.chapter--detail .chapter-land { width:54%; }
+.chapter--detail .page-kicker { display:block; margin-top:28px; }
+.chapter--lost .text-link { margin-top:24px; }
+.chapter-land { position:absolute; inset:0 0 0 auto; width:69%; z-index:-1; }
+.chapter-paint { position:absolute; inset:0; mask-image:linear-gradient(to right,transparent,#000 41%); mix-blend-mode:multiply; }
+.chapter-paint img { position:absolute; }
+.chapter-hills { width:103%; height:104%; bottom:-2%; right:-1%; --drift:-14px; }
+.chapter-sun { width:14%; top:9%; left:47%; --drift:22px; }
+.chapter-birds { width:17%; left:27%; top:20%; --drift:55px; }
+.chapter-boat { width:18%; left:40%; bottom:6%; --drift:34px; }
+.chapter--about .chapter-hills { width:124%; height:125%; bottom:-6%; filter:sepia(.48); }
+.chapter--about .chapter-sun { left:35%; }
+.chapter--about .chapter-birds { left:53%; top:12%; }
+.chapter--lost .chapter-hills { opacity:.52; }
+.chapter--lab .chapter-paint { mask-image:linear-gradient(to right,transparent,#000 31%); }
+.chapter-moon { position:absolute; left:54%; top:8%; width:8%; aspect-ratio:1; border-radius:50%; background:#fff1c6; box-shadow:0 0 34px #ffe5ad80; --drift:18px; }
+.chapter-route { position:absolute; inset:0 0 0 18%; }
+.chapter-route svg { width:100%; height:100%; stroke:#9e422b; stroke-dasharray:5 5; }
+.chapter-route a {
+  position:absolute; translate:-50% -50%; width:44px; height:44px; display:grid; place-items:center;
+  text-decoration:none; color:var(--seal);
+}
+.chapter-route span { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; border:1px solid; background:var(--paper); font:500 12px Inter,sans-serif; box-shadow:0 0 0 4px #fff9e955; }
+.chapter-route b {
+  position:absolute; bottom:100%; visibility:hidden; pointer-events:none; white-space:nowrap; padding:6px 10px;
+  color:var(--paper); background:#233f3e; font:14px 'Noto Serif SC',serif;
+}
+.chapter-route a:first-of-type b { left:0; }
+.chapter-route a:last-child b { right:0; }
+.chapter-route a:is(:hover,:focus-visible) { z-index:2; }
+.chapter-route a:is(:hover,:focus-visible) span { color:white; background:var(--seal); }
+.chapter-route a:focus-visible b { visibility:visible; }
+@media(hover:hover) { .chapter-route a:hover b { visibility:visible; } }
+.chapter--lab .chapter-route svg { stroke:#f2dda9a6; }
+.chapter--lab .chapter-route span { font-size:28px; background:none; color:#ffe8ad; border:0; box-shadow:none; text-shadow:0 0 12px #ffdf94; }
+.chapter--lab .chapter-route b { top:100%; bottom:auto; }
+@media(max-width:1150px) {
+  .chapter h1 { font-size:54px; }
+  .chapter--detail h1 { font-size:44px; }
+  .chapter-land { width:63%; }
+}
+@media(max-width:760px) {
+  .chapter { display:block; }
+  .chapter .chapter-copy { width:auto; padding:32px 0 8px; }
+  .chapter h1 { font-size:44px; }
+  .chapter--detail h1 { font-size:34px; }
+  .chapter .page-intro { font-size:14px; }
+  .chapter .chapter-land { position:relative; width:100%; height:clamp(185px,55vw,310px); }
+  .chapter .chapter-paint { mask-image:linear-gradient(transparent,#000 26%); }
+  .chapter-route { left:0; }
+  .chapter--lab .chapter-route { top:12%; }
+  .chapter-moon { top:16%; left:46%; }
+  .chapter--lab .chapter-paint { mask-image:linear-gradient(transparent,#000 14%); }
+  .chapter-sun { left:51%; top:15%; }
+  .chapter-birds { top:24%; }
+  .chapter-route span { width:26px; height:26px; font-size:11px; }
+}
+@media(max-width:380px) {
+  .chapter h1 { font-size:37px; }
+  .chapter--detail h1 { font-size:29px; }
+  .chapter h1 small { font-size:11px; margin-left:9px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .chapter-paint { animation: unfold-ink 1.1s var(--flow) backwards; }
+  .chapter-paint > * {
+    translate:calc((var(--mx,.5) - .5) * var(--drift)) calc((var(--my,.5) - .5) * var(--drift) * .6);
+    transition:translate .68s var(--flow);
+  }
+  .chapter-birds { animation: glide 5s ease-in-out infinite alternate; }
+  .chapter-boat { animation: sail 12s ease-in-out infinite alternate; }
+  .chapter-sun, .chapter-moon { animation: rise-ink 1.6s var(--flow) backwards; }
+  .chapter h1 small { animation: press-seal .53s ease-out .64s backwards; }
+  .chapter-route svg { animation: route-flow 8s linear infinite, brush-in .8s ease .6s backwards; }
+  .chapter-route a { animation: press-seal .48s ease-out calc(.42s + var(--order)*.09s) backwards; }
+  .chapter-route span { transition:scale .4s cubic-bezier(.25,1.8,.45,1), background-color .24s; }
+  .chapter-route a:is(:hover,:focus-visible) span { scale:1.23; }
+  .chapter--lab .chapter-route span { animation: twinkle 3s ease-in-out calc(-.7s * var(--order)) infinite; }
+  @keyframes route-flow { to { stroke-dashoffset:-80; } }
+  @keyframes twinkle { 50% { text-shadow:0 0 6px white,0 0 24px #ffd572; transform:rotate(24deg) scale(.77); } }
+  @keyframes glide { from { transform:translate(-6px,5px); } to { transform:translate(9px,-7px) rotate(3deg); } }
+  @keyframes sail { from { transform:translateX(-38%); } to { transform:translate(46%,-4%) rotate(-2deg); } }
+  @keyframes rise-ink { from { opacity:0; transform:translateY(50%); } }
+}

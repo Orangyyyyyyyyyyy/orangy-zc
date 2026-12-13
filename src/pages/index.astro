@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSection from "../components/Hero/HeroSection.astro";
+import InkType from '../components/InkType.astro';
 import { projects } from "../data/projects";
 import LandscapeLedger from "../components/Hero/LandscapeLedger.astro";
 import { sectionMottos } from "../config/copy";
@@ -71,7 +72,7 @@ const facts = [
       <div class="sec__head" data-reveal>
         <div>
           <p class="sec__label"><b>02</b><span>Selected Works</span></p>
-          <h2 class="sec__title">精选作品</h2>
+          <h2 class="sec__title"><InkType text="精选作品" /></h2>
         </div>
         <a class="sec__more" href="/works/">全部作品 <span aria-hidden="true">→</span></a>
       </div>
@@ -98,7 +99,7 @@ const facts = [
               <div class="work__meta">
                 <div>
                   <span class="work__no">{project.no}</span>
-                  <h3 class="work__name">{project.title}</h3>
+                  <h3 class="work__name"><InkType text={project.title} /></h3>
                   <p class="work__kicker">{project.kicker}</p>
                 </div>
                 <span class="work__year">{project.year}</span>
@@ -118,7 +119,7 @@ const facts = [
       <div class="phil__grid">
         <div data-reveal>
           <blockquote class="phil__quote">
-            不是先用 AI 写代码，<br />
+            <InkType text="不是先用 AI 写代码，" /><br />
             而是先把想法推成能跑起来的东西。
           </blockquote>
           <p class="phil__body">
@@ -139,7 +140,7 @@ const facts = [
 
       <div class="contact__grid">
         <p class="contact__lead" data-reveal>
-          {sectionMottos.contact}
+          <InkType text={sectionMottos.contact} />
         </p>
 
         <div data-reveal data-reveal-delay="100">

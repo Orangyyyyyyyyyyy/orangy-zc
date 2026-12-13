@@ -2,6 +2,8 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import "../../styles/works.css";
 import { projects } from "../../data/projects";
+import InkChapter from '../../components/InkChapter.astro';
+import InkType from '../../components/InkType.astro';
 
 export function getStaticPaths() {
   return projects.map((p, i) => ({
@@ -22,13 +24,12 @@ const num = () => String(++__n).padStart(2, "0");
 
 <BaseLayout title={`${p.title} · ORANGY ZC`} description={p.summary}>
   <article class="w-wrap">
-    <header class="d-head">
-      <a class="d-back" href="/works/">← 返回作品集</a>
-
-      <div class="d-no">PROJECT {p.no} · {p.year}</div>
-      <h1 class="d-title">{p.title}</h1>
+    <div class="d-head">
+      <InkChapter scene="detail" title={p.title} kicker={`PROJECT ${p.no} · ${p.year}`} seal={`卷${p.no}`}>
+      <a slot="top" class="d-back" href="/works/">← 返回作品集</a>
       <div class="d-en">{p.en}</div>
       <p class="d-tagline">{p.tagline}</p>
+      </InkChapter>
 
       <div class="d-meta">
         <div>
@@ -61,7 +62,7 @@ const num = () => String(++__n).padStart(2, "0");
       <figure class="d-cover">
         <img src={p.cover} alt={`${p.title} 主视觉`} />
       </figure>
-    </header>
+    </div>
 
     <section class="d-section" id="overview">
       <div class="d-label">
@@ -114,7 +115,7 @@ const num = () => String(++__n).padStart(2, "0");
           <div class="d-gallery">
             {
               p.gallery.map((g: any) => (
-                <figure>
+                <figure data-reveal>
                   <img src={g.src} alt={g.caption} loading="lazy" />
                   <figcaption>{g.caption}</figcaption>
                 </figure>
@@ -202,11 +203,11 @@ const num = () => String(++__n).padStart(2, "0");
       <div class="d-pager">
         <a href={`/works/${prev.slug}/`}>
           <span>← Previous</span>
-          <b>{prev.title}</b>
+          <b><InkType text={prev.title} /></b>
         </a>
         <a href={`/works/${next.slug}/`}>
           <span>Next →</span>
-          <b>{next.title}</b>
+          <b><InkType text={next.title} /></b>
         </a>
       </div>
     </section>
