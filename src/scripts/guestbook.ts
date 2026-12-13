@@ -38,12 +38,13 @@ async function load(reset=false){
   try{
     const page=await api<MessagePage>(`/api/guestbook/messages?limit=20${!reset&&nextCursor?`&cursor=${encodeURIComponent(nextCursor)}`:''}`);
     if(reset)list.replaceChildren();
-    for(const item of page.messages){
+    for(const [index,item] of page.messages.entries()){
       if(list.querySelector(`[data-id="${CSS.escape(item.id)}"]`))continue;
       const {article,content}=card(item),like=element('button','guestbook-like',`${item.viewerLiked?'♥':'♡'} ${item.likeCount}`);
       like.type='button';like.setAttribute('aria-pressed',String(item.viewerLiked));like.setAttribute('aria-label',`为 ${item.nickname} 的留言点赞，当前 ${item.likeCount} 赞`);
       like.disabled=!enabled;
       like.addEventListener('click',async()=>{like.disabled=true;try{const updated=await api<{likeCount:number;viewerLiked:boolean}>(`/api/guestbook/messages/${item.id}/like`,like.getAttribute('aria-pressed')==='true'?'DELETE':'PUT');like.textContent=`${updated.viewerLiked?'♥':'♡'} ${updated.likeCount}`;like.setAttribute('aria-pressed',String(updated.viewerLiked));like.setAttribute('aria-label',`为 ${item.nickname} 的留言点赞，当前 ${updated.likeCount} 赞`);listStatus.textContent='';}catch(error){listStatus.textContent=(error as Error).message;}finally{like.disabled=!enabled;}});
+      article.dataset.fly=index%2?'right':'left';
       content.append(like);list.append(article);
     }
     nextCursor=page.nextCursor;more.hidden=!nextCursor;

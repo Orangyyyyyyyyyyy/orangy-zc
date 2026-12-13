@@ -1,0 +1,151 @@
+.guestbook-art { overflow: clip; --cinnabar: #ad4429; --river: #345957; }
+.letter-scene { position: relative; isolation: isolate; overflow: hidden; }
+.letter-painting {
+  position: absolute; z-index: -1; pointer-events: none;
+  right: 0; bottom: 0; width: min(78%, 1350px); height: 100%;
+  mask-image: linear-gradient(to right, transparent, #000 45%);
+  mix-blend-mode: multiply;
+}
+.letter-painting img { position: absolute; display: block; }
+.letter-hills { width: 103%; height: 104%; bottom: -2%; right: -1.5%; }
+.letter-sun { width: 13%; left: 57%; top: 9%; }
+.letter-cranes { width: 16%; left: 40%; top: 25%; }
+.letter-intro { max-width: 1100px; margin: auto; padding: 62px 28px 54px; }
+.letter-label, .letter-jump, .letter-label span { display: flex; align-items: center; gap: 14px; }
+.letter-label { font: 500 12px Inter, sans-serif; color: var(--river); }
+.letter-label span::before { content: ''; width: 48px; height: 1px; background: currentColor; }
+.letter-intro h1 { display: flex; align-items: center; font: 500 80px/1.35 'Noto Serif SC','Songti SC',serif; margin: 22px 0 14px; }
+.letter-intro h1 span { display: inline-block; transform-origin: bottom center; }
+.letter-intro h1 b { display: block; font-weight: inherit; }
+.letter-intro h1 span:last-of-type { color: var(--cinnabar); margin-right: -.23em; }
+.letter-intro small {
+  font: 600 14px/1.4 'Noto Serif SC',serif; writing-mode: vertical-rl; padding: 6px 3px;
+  background: var(--cinnabar); color: var(--paper); rotate: 4deg;
+  outline: 1px solid var(--cinnabar); outline-offset: 2px; border-radius: 2px;
+}
+.letter-intro p { font: 15px/2 'Noto Serif SC',serif; margin: 0 0 26px; color: #4a4c45; }
+.letter-jump { width: fit-content; font-size: 13px; text-decoration: none; color: var(--river); gap: 10px; }
+.letter-jump span { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid; border-radius: 50%; font-size: 18px; }
+.letter-jump:hover { color: var(--cinnabar); }
+.guestbook-art .guestbook-shell { padding-top: 0; }
+.guestbook-art .guestbook-layout { margin-top: 54px; }
+.letter-flight { width: 90%; margin-top: 20px; overflow: visible; }
+.guestbook-art .guestbook-number { color: var(--cinnabar); }
+.guestbook-art .guestbook-writing { border: 0; position: relative; }
+.guestbook-writing::before, .guestbook-writing::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: var(--river); transform-origin: left;
+}
+.guestbook-writing::after { height: 2px; background: var(--cinnabar); scale: 0 1; }
+.guestbook-writing:focus-within::after { scale: 1 1; }
+#write-title { scroll-margin-top: 122px; }
+.guestbook-art #guestbook-form textarea {
+  line-height: 30px;
+  background-image: repeating-linear-gradient(transparent 0 29px, #60776c21 29px 30px);
+  background-position: 0 14px; background-attachment: local;
+}
+.guestbook-art .guestbook-primary { background: var(--river); border-color: transparent; }
+.guestbook-art .guestbook-primary:enabled:hover { background: var(--cinnabar); }
+.guestbook-art button span { display: inline-block; }
+.guestbook-art .guestbook-avatar { border-radius: 50%; color: var(--river); background: #dfe6dd; border-color: #c6d4c8; }
+.guestbook-art .guestbook-message:nth-child(even) .guestbook-avatar { background: #f4ded1; color: var(--cinnabar); border-color: #e7c8b5; }
+.guestbook-art .guestbook-closing { position: relative; isolation: isolate; }
+.guestbook-art .guestbook-closing::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: .28;
+  background: url('/images/guestbook/hills.webp') center 70% / cover;
+  mask-image: radial-gradient(ellipse at center, #000, transparent 72%);
+}
+@media (max-width: 1040px) {
+  .letter-intro h1 { font-size: 63px; }
+  .letter-intro p { font-size: 14px; max-width: 48%; }
+  .letter-painting { width: 76%; height: 87%; mask-image: linear-gradient(to right, transparent 5%, #000 47%); }
+  .letter-hills { mask-image: linear-gradient(transparent, #000 15%); }
+}
+@media (max-width: 760px) {
+  .letter-intro { padding: 38px 22px 154px; }
+  .letter-intro h1 { font-size: 49px; margin: 18px 0 10px; }
+  .letter-intro small { font-size: 11px; }
+  .letter-intro p { max-width: 100%; font-size: 13px; margin-bottom: 14px; text-wrap: balance; }
+  .letter-painting { height: 216px; width: 100%; mask-image: none; }
+  .letter-hills { mask-image: linear-gradient(transparent, #000 34%); }
+  .letter-sun { width: 15%; top: 11%; left: 58%; }
+  .letter-cranes { width: 21%; top: 26%; left: 34%; }
+  .guestbook-art .guestbook-layout { margin-top: 32px; gap: 14px; }
+  .guestbook-art .guestbook-margin { position: relative; }
+  .letter-flight { position: absolute; right: 0; top: 0; width: min(28%, 124px); margin-top: 0; }
+  .guestbook-art .guestbook-margin h2 { font-size: 19px; }
+}
+@media (max-width: 359px) {
+  .letter-intro h1 { font-size: 42px; }
+  .guestbook-art .guestbook-shell { padding-inline: 12px; }
+  .guestbook-art .guestbook-margin h2 { font-size: 17px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-intro h1 span { animation: letter-type .59s ease-out calc(100ms + var(--i) * 108ms) backwards; }
+  .letter-intro small { animation: letter-stamp .46s ease-out .72s backwards; }
+  .letter-intro p, .letter-jump { animation: letter-arrive .65s var(--flow) .44s backwards; }
+  .letter-jump { animation-delay: .58s; }
+  .letter-painting { animation: letter-unroll 1.18s var(--flow) backwards; }
+  .letter-painting img {
+    translate: calc((var(--mx, .5) - .5) * var(--depth)) calc((var(--my, .5) - .5) * var(--depth) * .55);
+    transition: translate .7s var(--flow);
+  }
+  .letter-hills { --depth: -16px; }
+  .letter-sun { --depth: 24px; animation: letter-sunrise 1.45s var(--flow) backwards; }
+  .letter-cranes { --depth: 60px; animation: letter-soar 4.6s ease-in-out infinite alternate; }
+  .letter-flight > path { animation: letter-trace 12s linear infinite; }
+  .letter-flight g { animation: letter-soar 3.2s ease-in-out infinite alternate; }
+  .guestbook-writing::after, .guestbook-art button, .guestbook-art button span,
+  .letter-jump span, .guestbook-art .guestbook-avatar {
+    transition: scale .36s var(--flow), translate .36s var(--flow), rotate .36s var(--flow), background-color .32s;
+  }
+  .letter-jump:hover span { translate: 0 5px; }
+  .guestbook-art .guestbook-message:hover .guestbook-avatar { rotate: -8deg; scale: 1.1; }
+  .guestbook-art .guestbook-primary:enabled:hover span { translate: 4px -4px; }
+  #refresh-messages:hover span { rotate: 180deg; }
+  .guestbook-art button:enabled:active { scale: .94; }
+  .guestbook-art .guestbook-like[aria-pressed=true] { animation: letter-jelly .56s ease; }
+  [data-fly='left'] { --from: -50px; }
+  [data-fly='right'] { --from: 50px; }
+  [data-fly]:not(.letter-scene):not(:focus-within) { animation: letter-arrive .7s var(--flow) backwards; }
+  @supports (animation-timeline: view()) {
+    [data-fly]:not(.letter-scene):not(:focus-within) {
+      animation: letter-arrive auto var(--flow) backwards, letter-away auto ease-in forwards;
+      animation-timeline: view(block 70px 0px);
+      animation-range: entry 0% entry 38%, exit 55% exit 100%;
+    }
+    .letter-scene:not(:focus-within) .letter-intro {
+      animation: letter-away auto ease-in forwards;
+      animation-timeline: view(block 70px 0px);
+      animation-range: exit 12% exit 95%;
+    }
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .letter-intro h1 span:hover b { animation: letter-jelly .55s ease; color: var(--cinnabar); }
+}
+@keyframes letter-type {
+  from { opacity: 0; transform: translateY(26px) scale(.75, 1.25); }
+  48% { opacity: 1; transform: translateY(-7px) scale(.92, 1.08); }
+  68% { transform: scale(1.12,.87); }
+  84% { transform: scale(.96,1.04); }
+  to { transform: none; }
+}
+@keyframes letter-jelly {
+  30% { transform: scale(1.22,.78); }
+  50% { transform: scale(.84,1.16); }
+  70% { transform: scale(1.09,.91); }
+  85% { transform: scale(.96,1.04); }
+}
+@keyframes letter-stamp {
+  from { opacity: 0; transform: scale(2.1) rotate(15deg); }
+  62% { opacity: 1; transform: scale(.83); }
+  80% { transform: scale(1.08); }
+}
+@keyframes letter-arrive { from { opacity: 0; transform: translate(var(--from, 0), 30px); } to { opacity: 1; transform: none; } }
+@keyframes letter-away { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate(calc(-1 * var(--from, 0px)), -40px); } }
+@keyframes letter-unroll { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes letter-sunrise { from { opacity: 0; transform: translateY(42%); } }
+@keyframes letter-soar { from { transform: translate(-5px, 5px); } to { transform: translate(9px, -7px) rotate(1deg); } }
+@keyframes letter-trace { to { stroke-dashoffset: -110; } }
