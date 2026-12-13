@@ -2,6 +2,13 @@
 
 当前架构：Astro 静态站 + Pages Functions + D1。保留原生 TypeScript，不引入 React 或 Astro SSR。
 
+## 正式站入口
+
+- [访客留言簿](https://orangy-zc.pages.dev/guestbook/)：填写昵称和正文，完成验证后发送。只有站主审核通过后，其他人才能看到留言。
+- [站主管理](https://orangy-zc.pages.dev/admin/guestbook/)：使用指定的 GitHub 账号登录，选择「待审核」处理新留言。邮箱不再用作管理凭证。退出后台不会退出 GitHub。
+- 日常更新：向 GitHub `main` 推送后，检查 Pages 的 Production 部署是否对应本次提交。正式库为 `orangy-guestbook-prod`；本地和预览默认关闭访客写入。
+- 临时暂停：将 `wrangler.jsonc` 中 `env.production.vars.GUESTBOOK_ENABLED` 改为字符串 `"false"`，提交并推送 `main`。部署完成后重新打开留言簿，确认提示暂停。此时暂停新留言和点赞变更，仍可审核、隐藏和回复。恢复时改回 `"true"` 并部署。
+
 ## 代码入口
 
 | 文件 | 职责 |
@@ -26,7 +33,7 @@
 4. 为正式域和固定预览别名配置独立 Turnstile，使用真实站点密钥。`GUESTBOOK_TURNSTILE_SECRET`、`GUESTBOOK_VISITOR_SECRET`、`GUESTBOOK_IP_SECRET` 仅存于 Cloudflare Secret，后两个应分别随机生成，至少32字符。不要提交 `.dev.vars` 或运维 secrets 文件。
 5. 在对应 Pages 环境设置 `GUESTBOOK_GITHUB_CLIENT_ID` 和 `GUESTBOOK_GITHUB_CLIENT_SECRET`（加密变量），并在 `wrangler.jsonc` 对应的 `vars` 中指定站主数字 ID `GUESTBOOK_ADMIN_GITHUB_ID`。不使用邮箱或用户名鉴权，不申请仓库权限。未配置时后台拒绝访问。不要将密钥放入 Git、页面、聊天或日志。
 6. 设置准确的 `GUESTBOOK_ALLOWED_ORIGINS` 与 `GUESTBOOK_ALLOWED_HOSTNAMES`。生产为 `https://orangy-zc.pages.dev` / `orangy-zc.pages.dev`；预览需使用所验收的固定分支别名。
-7. 配置就绪后才开启 `GUESTBOOK_ENABLED=true` 并重新部署。
+7. 新环境首次部署时先将对应的 `GUESTBOOK_ENABLED` 设为 `"false"`。验证站主登录、待审核列表和退出后，再开启 `"true"` 并重新部署。使用已有正式站时无需重新创建应用、密钥或数据库。
 
 ## 日常审核
 
